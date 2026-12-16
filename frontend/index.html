@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FraudLens: check before you invest</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <h1>FraudLens</h1>
+  <p class="sub">Paste a stock tip, ad, WhatsApp message, link or UPI handle. FraudLens checks it for the warning signs seen in Indian investment scams.</p>
+  <form id="f">
+    <label for="text">Message, link or UPI handle</label>
+    <textarea id="text" rows="6" maxlength="5000" required placeholder="e.g. Guaranteed 5% weekly returns, join our VIP Telegram group..."></textarea>
+    <label for="name">Who do they say they are? (optional)</label>
+    <input id="name" maxlength="200" placeholder="Adviser or firm name">
+    <button type="submit">Check it</button>
+  </form>
+  <section id="out" hidden>
+    <div id="score"><span id="num"></span><span id="lvl"></span></div>
+    <h2>Warning signs</h2><ul id="reasons"></ul>
+    <h2 id="okh">Reassuring signs</h2><ul id="ok"></ul>
+    <h2>What to do</h2><ul id="steps"></ul>
+    <p class="fine" id="model"></p>
+  </section>
+  <p class="fine">FraudLens gives warning signs, not a guarantee. It does not replace SEBI Check or the cybercrime helpline 1930.</p>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

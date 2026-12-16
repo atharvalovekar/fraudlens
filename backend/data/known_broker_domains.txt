@@ -1,0 +1,17 @@
+# Official domains of large Indian brokers and platforms, used only to spot look-alike links.
+# Add more as needed. Inclusion here is not an endorsement.
+zerodha.com
+groww.in
+upstox.com
+angelone.in
+icicidirect.com
+hdfcsec.com
+kotaksecurities.com
+5paisa.com
+motilaloswal.com
+dhan.co
+sharekhan.com
+paytmmoney.com
+nseindia.com
+bseindia.com
+sebi.gov.in
