@@ -1,5 +1,9 @@
 # FraudLens
 
+[![CI](https://github.com/atharvalovekar/fraudlens/actions/workflows/ci.yml/badge.svg)](https://github.com/atharvalovekar/fraudlens/actions/workflows/ci.yml)
+
+Python 3.12 · FastAPI · scikit-learn · Docker
+
 **Check an investment tip, ad, trading app or UPI handle before you pay.**
 
 Indians reported ₹22,495 crore lost to cyber fraud in 2025, and investment fraud made up about 76% of the losses (I4C data, as reported by Scroll and ThePrint). Most of it starts with a WhatsApp or Telegram "tip", a fake trading app or a request to pay a personal UPI handle. SEBI Check confirms whether a UPI handle or bank account belongs to a registered intermediary, but nothing free looks at the *whole* message a person actually receives.
