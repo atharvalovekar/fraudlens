@@ -1,13 +1,15 @@
 """A small text classifier (TF-IDF + logistic regression) that backs up the rules.
 
-It is trained only on synthetic messages from scripts/gen_synthetic.py, so its
-scores show how well it separates the patterns we wrote, not real-world accuracy.
+It is trained by scripts/train.py on real reported scam SMS, legitimate SMS and real-format
+Indian bank alerts (see data/README.md). Messages are normalised first (links, numbers and dates
+become tags), the same way the training data was.
 """
 from __future__ import annotations
 
 import pickle
 from pathlib import Path
 
+from .normalise import normalise
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline, FeatureUnion
@@ -41,4 +43,4 @@ class TextModel:
     def prob(self, text: str) -> float | None:
         if self.pipe is None:
             return None
-        return float(self.pipe.predict_proba([text])[0][1])
+        return float(self.pipe.predict_proba([normalise(text)])[0][1])

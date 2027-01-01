@@ -3,11 +3,15 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
-    defaults: { run: { working-directory: backend } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -r requirements.txt
-      - run: python scripts/gen_synthetic.py && python scripts/train.py
-      - run: pytest -q
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -r backend/requirements.txt
+      - name: Train on the real split and score the test set
+        run: cd backend && python scripts/train.py > /dev/null && cat data/metrics.json | head -40
+      - run: cd backend && pytest -q
+      - name: Export for the browser and check it matches Python on every test message
+        run: cd backend && python scripts/export_web.py && cd ../web && node --test test/*.test.js

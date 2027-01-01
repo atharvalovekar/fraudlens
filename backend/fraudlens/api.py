@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -12,7 +11,7 @@ from .scoring import Analyzer
 
 app = FastAPI(title="FraudLens", version=__version__)
 _analyzer = Analyzer()
-FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
+WEB = Path(__file__).resolve().parents[2] / "web"  # the browser app; run scripts/export_web.py first
 
 
 class CheckIn(BaseModel):
@@ -42,9 +41,5 @@ def lookup(body: NameIn) -> dict:
             "entity": None if f.match is None else f.match.__dict__}
 
 
-if FRONTEND.exists():
-    app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
-
-    @app.get("/")
-    def index() -> FileResponse:
-        return FileResponse(FRONTEND / "index.html")
+if (WEB / "data" / "config.json").exists():
+    app.mount("/", StaticFiles(directory=WEB, html=True), name="web")

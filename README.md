@@ -2,73 +2,86 @@
 
 [![CI](https://github.com/atharvalovekar/fraudlens/actions/workflows/ci.yml/badge.svg)](https://github.com/atharvalovekar/fraudlens/actions/workflows/ci.yml)
 
-Python 3.12 · FastAPI · scikit-learn · Docker
+**Paste a suspicious SMS or WhatsApp message. FraudLens marks the scam tricks in the message itself and says what to do next.**
 
-**Check an investment tip, ad, trading app or UPI handle before you pay.**
+Live: **https://atharvalovekar.github.io/fraudlens/** (runs in your browser; the message is never sent anywhere)
 
-Indians reported ₹22,495 crore lost to cyber fraud in 2025, and investment fraud made up about 76% of the losses (I4C data, as reported by Scroll and ThePrint). Most of it starts with a WhatsApp or Telegram "tip", a fake trading app or a request to pay a personal UPI handle. SEBI Check confirms whether a UPI handle or bank account belongs to a registered intermediary, but nothing free looks at the *whole* message a person actually receives.
-
-FraudLens takes that message and returns a 0–100 risk score with plain-English reasons and next steps.
+Python 3.12 · scikit-learn · FastAPI · plain JavaScript · GitHub Pages
 
 ## What it checks
 
 | Check | How |
 |---|---|
-| Scam language | 10 rule families (guaranteed returns, unrealistic rates, insider/operator tips, guaranteed IPO allotment, private VIP groups, urgency, fees to withdraw, unofficial apps, celebrity endorsement, "SEBI approved" claims), with a negation guard so warnings and disclaimers ("no one can guarantee returns") are not flagged |
-| Links | Look-alike broker domains (edit distance against official domains), `.apk` downloads, link shorteners, risky TLDs, Telegram/WhatsApp invites |
-| UPI handles | Flags ordinary personal handles; recognises SEBI's `@valid` format for registered intermediaries and tells you to confirm it on SEBI Check |
-| SEBI register | Validates `INA`/`INH`/`INZ` registration numbers and fuzzy-matches the claimed adviser or firm name against SEBI's public intermediary lists |
-| Text model | TF-IDF (word + character n-grams) and logistic regression, blended with the rules |
+| Scam lures | 24 rules: account or KYC threats, electricity disconnection, parcel and delivery fees, prizes and reward points, fines and tolls, job offers, "Hi Mum, new number", OTP requests, plus the original investment-tip rules (guaranteed returns, VIP groups, fees to withdraw). A guard skips warnings and disclaimers, and the bank's own "Not you? Call 1800..." line. |
+| Links | Look-alike broker domains, `.apk` downloads, link shorteners, risky domain endings, Telegram and WhatsApp invites |
+| UPI handles | Warns only when the message asks you to pay into an ordinary handle; recognises SEBI's `@valid` format for registered intermediaries |
+| SEBI register | Checks `INA`/`INH`/`INZ` numbers and fuzzy-matches a claimed adviser's name |
+| Text model | TF-IDF on words and character n-grams, logistic regression, trained on real reported scams |
+| Bank alerts | A masked account number, a completed-transaction word and no link or request reads as a routine alert and is capped at low risk |
 
-## Results (synthetic data only)
+## Results
 
-`scripts/train.py` holds out 10 of 36 message templates, so the model is scored on wordings it never saw.
+Measured once on the held-out test split (messages near-duplicates of which never appear in training): **2,961 real reported scam texts and 902 ordinary texts.** The score threshold (45) was picked on the dev split.
 
-| Method | Precision | Recall | F1 |
-|---|---|---|---|
-| Text model alone | 0.82 | 0.89 | 0.85 |
-| Rules alone | 1.00 | 1.00 | 1.00 |
-| Combined (score ≥ 30) | 0.83 | 1.00 | 0.91 |
+| | Scams caught | Ordinary texts flagged |
+|---|---|---|
+| Version 1 (rules + model trained on synthetic data) | 35.3% | 49.9% |
+| Rules only (v2) | 52.2% | 0.55% |
+| Text model only | 96.6% | 3.1% |
+| **FraudLens v2 (rules + model)** | **92.0%** | **0.67%** (6 of 902) |
 
-These numbers describe separation on synthetic messages. The rules were written against the same templates, so the rules-only score is optimistic. **They are not a measure of real-world accuracy**; that needs a labelled set of real messages, which this repo does not have.
+- Scams sent to Indian numbers: **97.3%** caught (391 of 402).
+- Real-format Indian bank alerts: **11 of 88** flagged (12.5%), scored leave-one-source-out so each group was checked by a model that never saw it. Without the alerts in training, 29 of 88 were flagged.
+- The browser version gives exactly the same score as the Python code on all 4,039 messages checked (`web/test/parity.test.js`, run in CI).
+
+All numbers come from `backend/data/metrics.json`, written by `scripts/train.py`.
+
+## Limits
+
+- **Old ordinary texts.** The legitimate messages are 2011 personal texts from the UK and Singapore, not Indian office, delivery or OTP messages, so real-life false alarms will be higher than 0.67%.
+- **Bank alerts are the hard case.** Scammers copy real alerts word for word. The bank-alert check was written while reading the 88 alerts, so 12.5% is, if anything, optimistic.
+- **Label noise.** A few "scam" texts in the public set look like genuine alerts (for example FASTag toll receipts).
+- **Links were removed** from the public scam texts, so the look-alike link checks are tested by unit tests, not by the dataset.
+- **"Wrong number" openers** ("Hi, is this Priya?") are mostly missed (30%).
+- **English only.** The SEBI register in the repo is a 4-row fictional sample; load the real lists with `scripts/load_registry.py`.
+
+It shows warning signs, not a verdict. If you have lost money, call **1930** or report at cybercrime.gov.in. Report fraud texts on Sanchar Saathi (Chakshu).
 
 ## Run it
 
 ```bash
 cd backend
 pip install -r requirements.txt
-python scripts/gen_synthetic.py && python scripts/train.py
-uvicorn fraudlens.api:app --reload
-# open http://localhost:8000
+python scripts/train.py          # trains, scores the test split, writes data/metrics.json
+python scripts/export_web.py     # writes web/data/ for the browser app
+pytest -q
+cd ../web && node --test test/*.test.js
+cd ../backend && uvicorn fraudlens.api:app   # web app at http://localhost:8000, API under /api
 ```
 
-Or with Docker: `docker build -t fraudlens . && docker run -p 8000:8000 fraudlens`.
+Rebuild the dataset from the original sources: `python scripts/build_real_dataset.py <final_dataset_output.csv> <sms.tsv>`.
 
-Tests: `cd backend && pytest -q`. CI runs them on every push.
+Docker: `docker build -t fraudlens . && docker run -p 8000:8000 fraudlens`.
 
-### Using SEBI's real register
-
-The repo ships a 4-row **fictional** sample register so tests run offline. Download the intermediary lists from SEBI's website and run `python scripts/load_registry.py <files>` to build `data/registry.csv`, which FraudLens then uses automatically.
-
-## API
-
-- `POST /api/check` `{ "text": "...", "claimed_name": "optional" }` → `{ score, level, reasons[], reassurances[], model_probability, next_steps[] }`
-- `POST /api/registry/lookup` `{ "name": "..." }`
-- `GET /api/health`
+API: `POST /api/check {"text": "...", "claimed_name": "optional"}` returns `{score, level, reasons[], reassurances[], model_probability, next_steps[]}`; also `POST /api/registry/lookup` and `GET /api/health`.
 
 ## Layout
 
 ```
-backend/fraudlens/  rules.py  urls.py  upi.py  registry.py  model.py  scoring.py  api.py
-backend/scripts/    gen_synthetic.py  train.py  load_registry.py
-backend/tests/      pytest suite
-frontend/           static page served by FastAPI
+backend/fraudlens/   rules.py urls.py upi.py registry.py normalise.py model.py scoring.py api.py
+backend/scripts/     build_real_dataset.py train.py export_web.py load_registry.py
+backend/data/real/   messages.csv (train/dev/test) indian_alerts.csv baseline_v1.json
+web/                 fraudlens.js (browser port) app.js index.html style.css test/
 ```
 
-## Limits
+## Data and credits
 
-- Warning signs, not a verdict. A clean result does not prove an offer is safe.
-- Synthetic training data; no real victims' messages were used.
-- English only for now. Hindi and Hinglish rules are the next step.
+- **Reported scam texts:** Agarwal, Papasavva, Suarez-Tangil and Vasek, *Fishing for Smishing*, ACM Internet Measurement Conference 2025, [dataset](https://github.com/reportsmishing/smishing-dataset-imc25), CC BY 4.0. English rows only, duplicates removed: 14,589 messages, 1,987 sent to Indian numbers. The authors replaced links, numbers and names with tags.
+- **Ordinary texts:** Almeida, Gómez Hidalgo and Yamakami, *SMS Spam Collection*, 2011, UCI Machine Learning Repository, CC BY 4.0. 4,444 "ham" messages, anonymised the same way.
+- **Indian bank alerts (88):** test examples from [transaction-sms-parser](https://github.com/saurabhgupta050890/transaction-sms-parser) (MIT), [omoi-sms-parser](https://github.com/abhirajsinha/omoi-sms-parser) (MIT), [Spendr](https://github.com/Gopesh456/Spendr-1.0) (MIT) and [Expense_tracker](https://github.com/allwin-antony/Expense_tracker) (Apache-2.0). Each row keeps its source and licence in `indian_alerts.csv`.
 
-If you've lost money, call **1930** or report at cybercrime.gov.in.
+Changes to the datasets: filtering, de-duplication, the same tag replacement on all sources, and a hash-based 60/20/20 split.
+
+## Licence
+
+Code: MIT. Data files keep their original licences (above).

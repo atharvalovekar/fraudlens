@@ -4,6 +4,6 @@ COPY backend/requirements.txt backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY . .
 WORKDIR /app/backend
-RUN python scripts/gen_synthetic.py && python scripts/train.py
+RUN python scripts/train.py && python scripts/export_web.py
 EXPOSE 8000
 CMD ["uvicorn", "fraudlens.api:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FraudLens · Is this text a scam?</title>
+<meta name="description" content="Paste an SMS or WhatsApp message. FraudLens marks the scam tricks it uses and tells you what to do. Runs in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='9' fill='none' stroke='%23151a1e' stroke-width='3'/%3E%3Cpath d='M20 20l8 8' stroke='%23e4412b' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="./" aria-label="FraudLens home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="M20 20l8 8"/></svg>
+    <span>FraudLens</span>
+  </a>
+  <nav><a href="#how">How well it works</a><a href="#sources">Data</a><a href="https://github.com/atharvalovekar/fraudlens">Code</a></nav>
+</header>
+
+<main>
+  <section class="intro">
+    <p class="kicker">SMS and WhatsApp scam checker for India</p>
+    <h1>Got a text that feels <em>off</em>?</h1>
+    <p class="lede">Paste it below. FraudLens marks the tricks it uses, in the message itself, and tells you what to do next. It runs entirely in your browser, so the message never leaves your phone.</p>
+  </section>
+
+  <section class="desk">
+    <form id="f" class="phone" autocomplete="off">
+      <div class="phone-top"><span class="dot"></span><span id="sender">Message</span></div>
+      <label class="sr" for="text">Message to check</label>
+      <textarea id="text" maxlength="5000" required placeholder="Paste the message here, links and all"></textarea>
+      <details class="extra">
+        <summary>It claims to be a SEBI adviser or broker</summary>
+        <label for="name">Name it gives</label>
+        <input id="name" maxlength="200" placeholder="e.g. Alpha Wealth Research">
+      </details>
+      <div class="actions">
+        <button type="submit" id="go" disabled>Loading model…</button>
+        <button type="button" id="clear" class="ghost">Clear</button>
+      </div>
+      <div class="samples">
+        <p>Try a real reported message</p>
+        <div id="chips"></div>
+      </div>
+    </form>
+
+    <section id="out" class="report" aria-live="polite">
+      <div class="empty" id="empty">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="52" cy="52" r="34"/><path d="M77 77l26 26"/><path class="scan" d="M30 52h44"/></svg>
+        <p>Your check will appear here.</p>
+      </div>
+      <div id="result" hidden>
+        <div class="verdict">
+          <div class="meter" id="meter" role="img"><svg viewBox="0 0 120 70"><path class="track" d="M10 62a50 50 0 0 1 100 0"/><path class="fill" id="arc" d="M10 62a50 50 0 0 1 100 0"/></svg><strong id="score">0</strong><small>risk / 100</small></div>
+          <div>
+            <p class="stamp" id="stamp"></p>
+            <p id="summary"></p>
+          </div>
+        </div>
+        <h2>The message, marked up</h2>
+        <blockquote id="marked"></blockquote>
+        <ol id="reasons" class="reasons"></ol>
+        <ul id="reassure" class="reassure"></ul>
+        <h2>What to do</h2>
+        <ol id="steps" class="steps"></ol>
+        <p class="fine" id="modelline"></p>
+      </div>
+    </section>
+  </section>
+
+  <section id="how" class="how">
+    <h2>How well it works</h2>
+    <p class="lede small">Measured once on <span data-m="test_total"></span> messages FraudLens never saw while it was built: <span data-m="test_scam"></span> real reported scam texts and <span data-m="test_legit"></span> ordinary personal texts.</p>
+    <div class="stats">
+      <div><strong data-m="recall"></strong><span>of scam texts caught</span></div>
+      <div><strong data-m="india"></strong><span>of scams sent to Indian numbers caught</span></div>
+      <div><strong data-m="fpr"></strong><span>of ordinary texts wrongly flagged</span></div>
+      <div><strong data-m="alerts"></strong><span>of real-format Indian bank alerts wrongly flagged</span></div>
+    </div>
+    <table class="compare">
+      <thead><tr><th></th><th>Scams caught</th><th>Ordinary texts flagged</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table>
+    <h3>What it gets wrong</h3>
+    <ul class="limits">
+      <li><b>Bank alerts.</b> Real alerts look a lot like the fakes. In a test on 88 alerts in real bank formats, with each group scored by a version that never saw it, about 1 in 8 was flagged. If an alert is flagged, check it in your bank's app.</li>
+      <li><b>"Wrong number" openers</b> ("Hi, is this Priya?") are mostly missed, because the first message has no trick in it yet.</li>
+      <li><b>The ordinary texts are old.</b> They are personal messages from the UK and Singapore (2011), not Indian office or delivery messages, so real-life false alarms will be higher than the figure above.</li>
+      <li><b>English only.</b> Hindi and Hinglish messages are not checked well yet.</li>
+    </ul>
+  </section>
+
+  <section id="sources" class="sources">
+    <h2>Data and credits</h2>
+    <ul>
+      <li>Reported scam texts: <i>Fishing for Smishing</i>, Agarwal, Papasavva, Suarez-Tangil and Vasek, ACM IMC 2025 (CC BY 4.0). 14,589 English messages after removing duplicates, 1,987 of them sent to Indian numbers.</li>
+      <li>Ordinary texts: SMS Spam Collection, Almeida, Gómez Hidalgo and Yamakami, 2011 (CC BY 4.0). 4,444 personal messages.</li>
+      <li>Real-format Indian bank alerts: test examples from the open-source SMS parsers transaction-sms-parser, omoi-sms-parser, Spendr and Expense_tracker (MIT and Apache-2.0).</li>
+    </ul>
+    <p class="fine">FraudLens shows warning signs, not a verdict. If you have lost money, call 1930 or report at <a href="https://cybercrime.gov.in">cybercrime.gov.in</a>. Report fraud texts on <a href="https://sancharsaathi.gov.in">Sanchar Saathi</a>.</p>
+  </section>
+</main>
+<footer>Built by Atharva Lovekar · <a href="https://github.com/atharvalovekar/fraudlens">Source on GitHub</a></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

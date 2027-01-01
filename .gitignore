@@ -4,3 +4,9 @@ __pycache__/
 backend/data/model.pkl
 backend/data/registry.csv
 .pytest_cache/
+web/data/model.json
+web/data/config.json
+web/data/metrics.json
+web/test/parity.json
+node_modules/
+dist/

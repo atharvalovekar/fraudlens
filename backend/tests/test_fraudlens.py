@@ -54,7 +54,7 @@ def test_registration_numbers():
 def test_scam_scores_high_and_legit_low():
     scam = rules_only.analyze("Operator call: RVNL upper circuit confirmed. Pay ₹4,999 to my UPI rahul.k99@ybl, only 5 seats left")
     legit = rules_only.analyze("Your SIP of ₹5,000 is due on the 5th. Mutual fund investments are subject to market risks.")
-    assert scam.level == "high" and scam.score >= 60
+    assert scam.level == "high" and scam.score >= 70
     assert legit.level == "low"
     assert scam.next_steps and "1930" in " ".join(scam.next_steps)
 
@@ -68,3 +68,50 @@ def test_api_roundtrip():
     assert body["level"] in {"medium", "high"}
     assert any(x["kind"] == "unregistered_entity" for x in body["reasons"])
     assert c.post("/api/check", json={"text": ""}).status_code == 422
+
+
+# ---- v2: SMS lures seen in real reported scams -------------------------------------------
+
+full = Analyzer(Registry.from_csv(), TextModel.load())
+
+
+def test_v2_rules_cover_common_indian_lures():
+    assert "kyc_update" in ids("Dear SBI user your YONO account will be blocked today. Update your PAN card now <URL>")
+    assert "utility_disconnect" in ids("Dear consumer your electricity power will be disconnected tonight. Call officer <PHONE_NUMBER>")
+    assert "delivery_problem" in ids("India Post: your parcel could not be delivered due to incomplete address. Update here <URL>")
+    assert "new_number_family" in ids("Hi Mum, I dropped my phone, this is my new number, can you text me on WhatsApp")
+
+
+def test_real_bank_alerts_are_not_flagged():
+    for alert in [
+        "Sent Rs.250.00 From HDFC Bank A/C *1234 To SHARMA TEA STALL On 08/12/26 Ref 634212345601 Not You? Call 18002586161/SMS BLOCK UPI to 7308080808",
+        "Rs.500 debited from A/c XX1234 to VPA rahul@okaxis on 01-01-24. UPI Ref:303418985561",
+        "Refund of INR 350.00 has been credited to your ICICI Bank A/c XX3029 from ZOMATO.",
+    ]:
+        assert rules_only.analyze(alert).level == "low", alert
+
+
+def test_copied_alert_with_a_link_is_not_treated_as_a_bank_alert():
+    v = rules_only.analyze("Rs.9,999 debited from A/c XX1234. If not you, click <URL> to cancel and update KYC")
+    assert v.level != "low"
+    assert not any("routine bank transaction alert" in r for r in v.reassurances)
+
+
+def test_ordinary_upi_handle_only_warned_when_asked_to_pay():
+    paid = rules_only.analyze("Paid Rs.420.50 to zomato@paytm from A/c XX1234 on 12-07-26.")
+    asked = rules_only.analyze("Pay Rs 499 registration fee to jobdesk22@ybl to confirm your work from home job")
+    assert not any(r.kind == "upi_handle" for r in paid.reasons)
+    assert any(r.kind == "upi_handle" for r in asked.reasons)
+
+
+def test_full_model_on_typical_messages():
+    assert full.analyze("Dear customer your SBI account will be blocked today, update PAN immediately <URL>").level == "high"
+    assert full.analyze("Sorry I'll call later, in a meeting").level == "low"
+
+
+def test_metrics_file_comes_from_real_test_split():
+    import json
+    from pathlib import Path
+    m = json.loads((Path(__file__).resolve().parents[1] / "data" / "metrics.json").read_text())
+    assert m["data"]["test"]["scam"] > 2000 and m["test"]["combined"]["recall"] > 0.85
+    assert m["test"]["combined"]["false_positive_rate"] <= 0.02
