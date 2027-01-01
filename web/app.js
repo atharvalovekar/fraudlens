@@ -21,7 +21,7 @@ const SUMMARY = {
   medium: "Some warning signs. Check with the sender through its official app or website before you do anything.",
   low: "Nothing here matches the usual scam tricks. That is not a guarantee, so still be careful with links and payment requests.",
 };
-const pct = (x) => `${(100 * x).toFixed(1).replace(/\.0$/, "")}%`;
+const pct = (x) => `${(100 * x).toFixed(x < 0.01 ? 2 : 1).replace(/\.0$/, "")}%`;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 let analyzer;
@@ -32,7 +32,10 @@ function marked(text, reasons) {
   reasons.forEach((r, i) => {
     if (!r.evidence) return;
     const at = text.toLowerCase().indexOf(r.evidence.toLowerCase());
-    if (at >= 0 && !spans.some((s) => at < s.b && at + r.evidence.length > s.a)) spans.push({ a: at, b: at + r.evidence.length, n: i + 1 });
+    let b = at + r.evidence.length;
+    const open = text.lastIndexOf("<", b - 1);
+    if (at >= 0 && open >= at && text.indexOf(">", open) >= b) b = text.indexOf(">", open) + 1; // don't cut a <URL> tag in half
+    if (at >= 0 && !spans.some((s) => at < s.b && b > s.a)) spans.push({ a: at, b, n: i + 1 });
   });
   spans.sort((x, y) => x.a - y.a);
   let out = "", pos = 0;

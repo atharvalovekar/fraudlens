@@ -4,6 +4,7 @@
   --serif:"Instrument Serif",Georgia,serif; --sans:"Public Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{overflow-x:hidden}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);
   background-image:radial-gradient(circle at 1px 1px,rgba(21,26,30,.07) 1px,transparent 0);background-size:22px 22px}
