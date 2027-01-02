@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FraudLens · Is this text a scam?</title>
 <meta name="description" content="Paste an SMS or WhatsApp message. FraudLens marks the scam tricks it uses and tells you what to do. Runs in your browser.">
+<meta name="theme-color" content="#ffffff">
+<script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}var r=document.documentElement;if(t==='light'||t==='dark')r.setAttribute('data-theme',t);r.setAttribute('data-mode',(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds.css">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='9' fill='none' stroke='%23151a1e' stroke-width='3'/%3E%3Cpath d='M20 20l8 8' stroke='%23e4412b' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b10'/%3E%3Cg fill='none' stroke='%23f87171' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='14.5' cy='14.5' r='7'/%3E%3Cpath d='m20 20 5 5'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
-<header class="top">
-  <a class="mark" href="./" aria-label="FraudLens home">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="M20 20l8 8"/></svg>
-    <span>FraudLens</span>
-  </a>
-  <nav><a href="#how">How well it works</a><a href="#sources">Data</a><a href="https://github.com/atharvalovekar/fraudlens">Code</a></nav>
-</header>
+<header class="ds-header"><div class="ds-wrap ds-bar">
+  <a class="ds-brand" href="./" aria-label="FraudLens home"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></b>FraudLens<small>by Atharva Lovekar</small></a>
+  <nav class="ds-nav"><a class="ds-hide-s" href="#how">How well it works</a><a class="ds-hide-s" href="#sources">Data</a><a href="https://github.com/atharvalovekar/fraudlens">Code</a><button class="ds-theme" id="ds-theme" type="button" aria-label="Switch to dark mode"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></button></nav>
+</div></header>
 
-<main>
+<main class="ds-wrap">
   <section class="intro">
-    <p class="kicker">SMS and WhatsApp scam checker for India</p>
+    <p class="ds-kicker">SMS and WhatsApp scam checker for India</p>
     <h1>Got a text that feels <em>off</em>?</h1>
     <p class="lede">Paste it below. FraudLens marks the tricks it uses, in the message itself, and tells you what to do next. It runs entirely in your browser, so the message never leaves your phone.</p>
   </section>
@@ -102,7 +102,11 @@
     <p class="fine">FraudLens shows warning signs, not a verdict. If you have lost money, call 1930 or report at <a href="https://cybercrime.gov.in">cybercrime.gov.in</a>. Report fraud texts on <a href="https://sancharsaathi.gov.in">Sanchar Saathi</a>.</p>
   </section>
 </main>
-<footer>Built by Atharva Lovekar · <a href="https://github.com/atharvalovekar/fraudlens">Source on GitHub</a></footer>
+<footer class="ds-footer"><div class="ds-wrap">
+  <p><strong>FraudLens</strong>Built by Atharva Lovekar. It shows warning signs, not a verdict.</p>
+  <nav><a class="primary" href="https://atharvalovekar.github.io/">See all projects</a><a href="https://github.com/atharvalovekar/fraudlens">Source on GitHub</a></nav>
+</div></footer>
+<script src="ds.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

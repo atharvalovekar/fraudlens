@@ -18,7 +18,7 @@ jobs:
       - run: cd web && node --test test/*.test.js
       - name: Build the site
         run: |
-          mkdir dist && cp -r web/index.html web/style.css web/app.js web/fraudlens.js web/data dist/
+          mkdir dist && cp -r web/index.html web/ds.css web/ds.js web/style.css web/app.js web/fraudlens.js web/data dist/
           v=${GITHUB_SHA::8}
           sed -i "s/__BUILD__/$v/" dist/app.js
           sed -i "s|\"./fraudlens.js\"|\"./fraudlens.js?v=$v\"|" dist/app.js
