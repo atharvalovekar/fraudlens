@@ -6,13 +6,13 @@
   const apply = () => {
     const t = root.getAttribute("data-theme");
     const dark = t ? t === "dark" : sys.matches;
-    root.setAttribute("data-mode", dark ? "dark" : "light");
+    root.setAttribute("data-scheme", dark ? "dark" : "light");
     if (btn) { btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode"); btn.setAttribute("aria-pressed", String(dark)); }
     if (meta) meta.setAttribute("content", dark ? "#0a0b0e" : "#ffffff");
     root.dispatchEvent(new CustomEvent("ds-theme", { detail: { dark } }));
   };
   if (btn) btn.addEventListener("click", () => {
-    const next = root.getAttribute("data-mode") === "dark" ? "light" : "dark";
+    const next = root.getAttribute("data-scheme") === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
     try { localStorage.setItem("theme", next); } catch (e) {}
     apply();

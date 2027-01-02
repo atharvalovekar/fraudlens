@@ -42,8 +42,8 @@ h1,h2,h3{font-family:var(--head);letter-spacing:-.02em;color:var(--ink)}
 .ds-theme:hover{border-color:var(--ink2);transform:translateY(-1px)}
 .ds-theme svg{width:18px;height:18px}
 .ds-theme .moon{display:none}
-:root[data-mode=dark] .ds-theme .sun{display:none}
-:root[data-mode=dark] .ds-theme .moon{display:block}
+:root[data-scheme=dark] .ds-theme .sun{display:none}
+:root[data-scheme=dark] .ds-theme .moon{display:block}
 @media (max-width:720px){.ds-brand small{display:none}}
 @media (max-width:600px){.ds-nav a.ds-hide-s{display:none}}
 

@@ -1,6 +1,6 @@
 /* FraudLens on the shared design language (ds.css). Accent: signal red. */
 :root{--acc:#dc2626;--acc-ink:#b91c1c;--acc-dark:#f87171;--acc-ink-dark:#fca5a5;--hl:#fde68a;--hl-ink:#0b0b10;--phone:#0b0b10;--phone-2:#1c2026;--phone-3:#2a3038;--phone-ink:#f4f6f8;--phone-mut:#9aa3ad;--bad:#dc2626}
-:root[data-mode=dark]{--bad:#f87171;--hl:color-mix(in srgb,#facc15 38%,transparent);--hl-ink:#fff7d1;--phone:#15181e;--phone-2:#1e232b;--phone-3:#2b313a}
+:root[data-scheme=dark]{--bad:#f87171;--hl:color-mix(in srgb,#facc15 38%,transparent);--hl-ink:#fff7d1;--phone:#15181e;--phone-2:#1e232b;--phone-3:#2b313a}
 
 .intro{padding:clamp(40px,6vw,80px) 0 clamp(24px,3vw,36px);max-width:800px}
 h1{font:600 clamp(40px,6vw,72px)/1.02 var(--head);letter-spacing:-.03em;margin:0 0 20px;max-width:13ch}
@@ -61,7 +61,7 @@ mark sup{font:600 10px var(--mono);color:var(--acc-ink);margin-left:2px}
 .reasons{list-style:none;counter-reset:r;padding:0;margin:16px 0 0}
 .reasons li{counter-increment:r;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--rule)}
 .reasons li::before{content:counter(r);font:600 12px var(--mono);color:#fff;background:var(--acc-ink);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;margin-top:1px}
-:root[data-mode=dark] .reasons li::before{color:#0b0b10}
+:root[data-scheme=dark] .reasons li::before{color:#0b0b10}
 .reassure{list-style:none;padding:0;margin:14px 0 0}
 .reassure li{padding:10px 12px 10px 36px;background:color-mix(in srgb,var(--ok) 9%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 22%,transparent);border-radius:12px;margin-top:8px;position:relative;font-size:15px}
 .reassure li::before{content:"✓";position:absolute;left:14px;top:9px;color:var(--ok);font-weight:700}
