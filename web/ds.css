@@ -84,3 +84,4 @@ h1,h2,h3{font-family:var(--head);letter-spacing:-.02em;color:var(--ink)}
 
 /* motion: short, purposeful, and off for people who ask */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.ds-kicker{align-items:flex-start}.ds-kicker::before{margin-top:.45em}
